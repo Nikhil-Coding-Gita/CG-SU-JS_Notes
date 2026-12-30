@@ -301,6 +301,14 @@ You can now practice real create, update, and delete operations.
 
 ### 7. Making POST, PUT, DELETE Requests
 
+Here's the updated **Section 7** with complete examples for **POST, PUT, PATCH, and DELETE**:
+
+---
+
+### 7. Making POST, PUT, PATCH, DELETE Requests
+
+#### POST – Create a new resource
+
 ```js
 async function createPost() {
   const newPost = {
@@ -310,7 +318,7 @@ async function createPost() {
   };
 
   try {
-    const response = await fetch("http://localhost:3000/posts", {  // using json-server
+    const response = await fetch("http://localhost:3000/posts", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -328,16 +336,101 @@ async function createPost() {
 }
 ```
 
-**Common options object**:
+#### PUT – Replace an entire resource
+
+```js
+async function updatePost(id) {
+  const updatedPost = {
+    id: id,
+    title: "Updated Title",
+    body: "This is the completely new content",
+    userId: 1
+  };
+
+  try {
+    const response = await fetch(`http://localhost:3000/posts/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(updatedPost)
+    });
+
+    if (!response.ok) throw new Error("Failed to update post");
+
+    const data = await response.json();
+    console.log("Updated (PUT):", data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+```
+
+#### PATCH – Partially update a resource
+
+```js
+async function patchPost(id) {
+  const partialUpdate = {
+    title: "Only the title is changed"
+  };
+
+  try {
+    const response = await fetch(`http://localhost:3000/posts/${id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(partialUpdate)
+    });
+
+    if (!response.ok) throw new Error("Failed to partially update post");
+
+    const data = await response.json();
+    console.log("Updated (PATCH):", data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+```
+
+#### DELETE – Remove a resource
+
+```js
+async function deletePost(id) {
+  try {
+    const response = await fetch(`http://localhost:3000/posts/${id}`, {
+      method: "DELETE"
+    });
+
+    if (!response.ok) throw new Error("Failed to delete post");
+
+    // DELETE usually returns an empty body (status 200 or 204)
+    console.log("Post deleted successfully");
+  } catch (error) {
+    console.error(error);
+  }
+}
+```
+
+---
+
+**Common options object summary**:
+
 ```js
 {
   method: "POST" | "PUT" | "PATCH" | "DELETE",
   headers: {
     "Content-Type": "application/json"
   },
-  body: JSON.stringify(data)   // only for POST, PUT, PATCH
+  body: JSON.stringify(data)   // only needed for POST, PUT, PATCH
 }
 ```
+
+**Quick tips**:
+- **PUT** → send the full object (replaces everything)
+- **PATCH** → send only the fields you want to change
+- **DELETE** → usually no body is needed
+- Always check `response.ok` and use `try/catch`
 
 ---
 
@@ -346,15 +439,9 @@ async function createPost() {
 - Always check `response.ok`.
 - Use `try/catch` for error handling.
 - Never put secret API keys in public frontend code.
-- Be aware of **CORS** (Cross-Origin Resource Sharing) errors.
-- Use `URL` + `searchParams` for clean query parameters.
 
 ```js
 const url = new URL("https://api.example.com/search");
-url.searchParams.append("q", "javascript");
-url.searchParams.append("limit", "10");
-
-const response = await fetch(url);
 ```
 
 ---
@@ -421,8 +508,8 @@ Try these yourself (use JSONPlaceholder or json-server):
 
 | Task                  | Code |
 |-----------------------|------|
-| Basic GET             | `await fetch(url)` |
 | Convert to JSON       | `await response.json()` |
+| Basic GET             | `await fetch(url)` |
 | Check success         | `if (!response.ok)` |
 | POST with JSON        | `method: "POST", body: JSON.stringify(data), headers: {"Content-Type": "application/json"}` |
 | Handle errors         | `try { ... } catch (e) { ... }` |
